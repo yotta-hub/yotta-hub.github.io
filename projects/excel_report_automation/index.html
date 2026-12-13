@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>excel-report-automation - Monthly Sales Cleanup and Excel Report</title>
+    <link rel="stylesheet" href="../../style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Layout for this project page */
+        .project-page-content {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+        }
+
+        .project-page-content h1 {
+            color: var(--accent);
+            font-family: var(--font-heading);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .project-page-content h3 {
+            color: var(--text);
+            font-family: var(--font-heading);
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        .project-page-content p {
+            margin-bottom: 1rem;
+        }
+
+        .project-page-content ul {
+            list-style: disc;
+            margin-left: 20px;
+        }
+
+        .project-page-content ul li {
+            margin-bottom: 10px;
+        }
+
+        .project-page-content pre {
+            background-color: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .project-page-content figure {
+            margin: 25px 0;
+        }
+
+        .project-page-content figure img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+        }
+
+        .project-page-content figcaption {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.6rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <h1><a href="../../index.html" style="text-decoration: none; color: inherit;">Mohamed Gaber<span
+                        class="h1-long">'s Portfolio</span></a>
+            </h1>
+            <nav>
+                <ul>
+                    <li><a href="../../index.html#about">About</a></li>
+                    <li><a href="../../index.html#skills">Skills</a></li>
+                    <li><a href="../../index.html#projects">Projects</a></li>
+                    <li><a href="../../index.html#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="project-page-content">
+            <h1>excel-report-automation</h1>
+            <p>One Python script takes the monthly sales file as it arrives from the branches, messy as it is, and
+                writes a finished Excel report: a cleaned data sheet, a summary sheet with the KPIs and charts, and a
+                change log that says exactly what was fixed and how many rows each step touched.</p>
+            <p>The point is that this is not a one-off cleanup. The same script runs on next month's file, so the
+                report takes under a minute instead of the two hours the manual version took every month.</p>
+
+            <h3>What it handles:</h3>
+            <ul>
+                <li><strong>Duplicate rows:</strong> the same invoice entered twice, sometimes once as
+                    <code>INV-2026-1003</code> and once as <code>inv-2026-1003</code>.
+                </li>
+                <li><strong>Empty cells</strong> in city, sales rep, quantity, price and status.</li>
+                <li><strong>Dates in four formats in one column:</strong> ISO dates, <code>14/02/2026</code>, Arabic
+                    month names such as <bdi><code>14 فبراير 2026</code></bdi>, and Excel serial numbers like
+                    <code>46086</code>.
+                </li>
+                <li><strong>Customer names spelled several ways</strong> and <strong>numbers stored as text</strong>,
+                    including Arabic-Indic digits such as <code>١٨</code>.</li>
+                <li><strong>A total column</strong> that is empty on some rows and wrong on others.</li>
+            </ul>
+
+            <h3>Before and after:</h3>
+            <p>Before, the file as it arrived:</p>
+
+            <figure>
+                <img src="https://raw.githubusercontent.com/m0h4m3d-byte/excel-report-automation/main/before.png"
+                    alt="The messy sales file before cleaning: duplicate invoices, mixed date formats, numbers stored as text and empty cells">
+                <figcaption>The sales file before cleaning. The demo data is deliberately broken this way.</figcaption>
+            </figure>
+            <p>After, the summary sheet the script writes: the KPIs, sales by month, and two charts.</p>
+            <figure>
+                <img src="https://raw.githubusercontent.com/m0h4m3d-byte/excel-report-automation/main/after.png"
+                    alt="The summary sheet after cleaning: KPIs, monthly sales table, top customers chart and monthly sales chart">
+                <figcaption>The summary sheet after cleaning, computed from the clean data and not from the original
+                    file.</figcaption>
+            </figure>
+
+            <h3>How to run it:</h3>
+            <pre><code>pip install -r requirements.txt
+python clean_sales.py</code></pre>
+            <p>By default it reads <code>sales_raw.xlsx</code> and writes <code>sales_report.xlsx</code> and
+                <code>change_log.txt</code> next to it. Other files go in as arguments:
+            </p>
+            <pre><code>python clean_sales.py --input sales_2026_07.xlsx --output report_2026_07.xlsx --log log_2026_07.txt</code></pre>
+            <p>On 100 rows the whole run takes under a second.</p>
+
+            <h3>What it fixed in the sample file:</h3>
+            <ul>
+                <li>111 rows read, 15 duplicates removed, <strong>96 invoices</strong> in the final report.</li>
+                <li>52 dates parsed from different formats and 41 numbers converted from text.</li>
+                <li>8 customers unified from 22 spellings, and 6 cities from 8.</li>
+                <li>32 totals recalculated, 25 of them from an empty cell.</li>
+                <li>Missing values filled by rule instead of by guess: quantity set to 1, price taken from the same
+                    product's median, city taken from the same customer's other invoices, and a missing rep or status
+                    marked <strong>غير محدد</strong> (not specified) so it can be checked by hand.</li>
+            </ul>
+            <p>Every one of those steps is written into the <code>سجل التغييرات</code> (change log) sheet, so the
+                person receiving the report can see what was corrected before they trust the number.</p>
+
+            <h3>If the file arrives in a different shape:</h3>
+            <p>The script stops and names the problem instead of guessing. No clear header row, or a required column
+                missing, and you get a message saying which one, not a silently wrong report.</p>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="https://github.com/m0h4m3d-byte/excel-report-automation" class="cta-button" target="_blank"
+                    rel="noopener noreferrer">View on GitHub <i class="fab fa-github"></i></a>
+                <a href="../../index.html#projects" class="cta-button" style="margin-left: 15px;">Back to Projects</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Mohamed Gaber. All rights reserved.</p>
+            <div class="social-links">
+                <a href="https://github.com/m0h4m3d-byte" target="_blank" rel="noopener noreferrer"><i
+                        class="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/muhammad-g-shaheen/" target="_blank" rel="noopener noreferrer"><i
+                        class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
